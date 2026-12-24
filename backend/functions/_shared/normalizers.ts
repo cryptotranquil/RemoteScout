@@ -18,7 +18,10 @@ export interface NormalizedJob {
     | "jooble"
     | "themuse"
     | "findwork"
-    | "weworkremotely";
+    | "weworkremotely"
+    | "greenhouse"
+    | "lever"
+    | "ashby";
   title: string;
   company: string;
   description: string;
@@ -796,6 +799,137 @@ export function normalizeFindwork(
 }
 
 // --------------------------------------------------------- We Work Remotely
+
+// --------------------------------------------------------- Curated ATS boards
+
+export interface GreenhouseAtsJob {
+  id: number;
+  title: string;
+  absolute_url: string;
+  location?: { name?: string };
+  content?: string;
+  first_published?: string;
+  updated_at?: string;
+}
+
+export function normalizeGreenhouseAtsJob(
+  raw: GreenhouseAtsJob,
+  company: string,
+  collectedAt: Date,
+): NormalizedJob | null {
+  const location = raw.location?.name?.trim() || "";
+  if (!raw.title?.trim() || !raw.absolute_url?.trim() || !isWorldwideLocation(location)) {
+    return null;
+  }
+  return {
+    external_id: String(raw.id),
+    source: "greenhouse",
+    title: raw.title.trim(),
+    company: company.trim() || "Unknown",
+    description: raw.content ?? "",
+    apply_url: raw.absolute_url,
+    source_url: raw.absolute_url,
+    location_text: location,
+    location_scope: "worldwide",
+    salary_min: null,
+    salary_max: null,
+    currency: null,
+    employment_type: "full_time",
+    published_at: raw.first_published || raw.updated_at
+      ? new Date(raw.first_published || raw.updated_at || collectedAt.toISOString()).toISOString()
+      : collectedAt.toISOString(),
+    collected_at: collectedAt.toISOString(),
+    expires_at: null,
+  };
+}
+
+export interface LeverAtsJob {
+  id: string;
+  text: string;
+  hostedUrl: string;
+  country?: string;
+  categories?: { location?: string; commitment?: string; team?: string };
+  descriptionPlain?: string;
+  createdAt?: number;
+}
+
+export function normalizeLeverAtsJob(
+  raw: LeverAtsJob,
+  company: string,
+  collectedAt: Date,
+): NormalizedJob | null {
+  const location = raw.categories?.location?.trim() || raw.country?.trim() || "";
+  if (!raw.text?.trim() || !raw.hostedUrl?.trim() || !isWorldwideLocation(location)) {
+    return null;
+  }
+  return {
+    external_id: raw.id,
+    source: "lever",
+    title: raw.text.trim(),
+    company: company.trim() || "Unknown",
+    description: raw.descriptionPlain ?? "",
+    apply_url: raw.hostedUrl,
+    source_url: raw.hostedUrl,
+    location_text: location,
+    location_scope: "worldwide",
+    salary_min: null,
+    salary_max: null,
+    currency: null,
+    employment_type: normalizeType(raw.categories?.commitment),
+    published_at: raw.createdAt
+      ? new Date(raw.createdAt).toISOString()
+      : collectedAt.toISOString(),
+    collected_at: collectedAt.toISOString(),
+    expires_at: null,
+  };
+}
+
+export interface AshbyAtsJob {
+  id: string;
+  title: string;
+  location?: string;
+  isRemote?: boolean;
+  workplaceType?: string;
+  jobUrl?: string;
+  applyUrl?: string;
+  department?: string;
+  employmentType?: string;
+  descriptionPlain?: string;
+  publishedAt?: string;
+}
+
+export function normalizeAshbyAtsJob(
+  raw: AshbyAtsJob,
+  company: string,
+  collectedAt: Date,
+): NormalizedJob | null {
+  const location = raw.location?.trim() || "";
+  const isRemote = raw.isRemote === true || raw.workplaceType?.toLowerCase() === "remote";
+  const url = raw.jobUrl?.trim() || raw.applyUrl?.trim() || "";
+  if (!raw.title?.trim() || !url || !isRemote || !isWorldwideLocation(location)) {
+    return null;
+  }
+  return {
+    external_id: raw.id,
+    source: "ashby",
+    title: raw.title.trim(),
+    company: company.trim() || "Unknown",
+    description: raw.descriptionPlain ?? "",
+    apply_url: url,
+    source_url: url,
+    location_text: location,
+    location_scope: "worldwide",
+    salary_min: null,
+    salary_max: null,
+    currency: null,
+    employment_type: normalizeType(raw.employmentType),
+    published_at: raw.publishedAt && Number.isFinite(Date.parse(raw.publishedAt))
+      ? new Date(raw.publishedAt).toISOString()
+      : collectedAt.toISOString(),
+    collected_at: collectedAt.toISOString(),
+    expires_at: null,
+  };
+}
 
 export interface WeWorkRemotelyJob {
   id: string;

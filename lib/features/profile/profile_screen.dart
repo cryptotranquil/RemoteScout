@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../config/env.dart';
 import '../../core/theme/theme_mode.dart';
@@ -116,6 +118,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         .saveProfile(profile.copyWith(minimumSalary: parsed));
   }
 
+  Future<void> _signOut() async {
+    try {
+      if (Supabase.instance.client.auth.currentSession != null) {
+        await Supabase.instance.client.auth.signOut();
+      }
+    } catch (_) {
+      // Sign-out may fail on the network, but the account screen should still leave.
+    }
+    if (!mounted) return;
+    context.go('/sign-in');
+  }
+
   Future<void> _pickDigestTime() async {
     final prefs = _prefs();
     final parts = prefs.digestTime.split(':');
@@ -144,7 +158,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ref.watch(prefsProvider).valueOrNull ??
         const NotificationPrefs();
     final jobs = ref.watch(jobsProvider).valueOrNull ?? const <Job>[];
-    final lastSync = ref.watch(lastSyncProvider);
     final themeMode = ref.watch(themeModeProvider);
     final store = ref.read(storeProvider);
 
@@ -156,9 +169,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       body: Column(
         children: [
-          ScoutAppHeader(
-            subtitle: formatSyncStamp(lastSync),
-            avatarName: profile?.name,
+          Container(
+            margin: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            decoration: BoxDecoration(
+              color: colors.primary,
+              borderRadius: BorderRadius.circular(ScoutRadius.xl),
+            ),
+            child: Column(
+              children: [
+                ScoutAvatar(name: profile?.name ?? 'Remote Scout', size: 80, tone: colors.card),
+                const SizedBox(height: 12),
+                Text(
+                  profile?.name ?? 'Remote Scout',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.lobster(
+                    fontSize: 32,
+                    height: 38 / 32,
+                    color: colors.onPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  profile?.targetRoles.take(2).join(', ') ?? 'Job preferences',
+                  style: text.bodySmall?.copyWith(color: colors.onPrimaryFixed),
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: profile == null
@@ -287,8 +324,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         onPressed: _draft == null || _saving ? null : _save,
                       ),
                       const SizedBox(height: ScoutSpace.sm),
+                      OutlinedButton.icon(
+                        onPressed: _signOut,
+                        icon: const Icon(Icons.logout),
+                        label: const Text('Sign out'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: ScoutSpace.sm),
                       Text(
-                        'JobRadar never auto-applies. Every submission is '
+                        'RemoteScout never auto-applies. Every submission is '
                         'your click, on the original listing.',
                         textAlign: TextAlign.center,
                         style: text.labelSmall,

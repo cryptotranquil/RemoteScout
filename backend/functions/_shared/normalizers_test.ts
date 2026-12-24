@@ -14,12 +14,57 @@ import {
   normalizeHimalayas,
   normalizeJobicy,
   normalizeJooble,
+  normalizeGreenhouseAtsJob,
+  normalizeLeverAtsJob,
+  normalizeAshbyAtsJob,
   normalizeRemoteOk,
   normalizeRemotive,
   normalizeTheMuse,
   normalizeWeWorkRemotely,
 } from "./normalizers.ts";
 import { parseWeWorkRemotelyRss } from "./rss.ts";
+
+Deno.test("Curated ATS normalizers accept only explicit worldwide jobs", () => {
+  const collectedAt = new Date("2026-12-23T00:00:00.000Z");
+  const greenhouse = normalizeGreenhouseAtsJob({
+    id: 1,
+    title: "Remote Analyst",
+    absolute_url: "https://boards.greenhouse.io/figma/jobs/1",
+    location: { name: "Worldwide" },
+  }, "Figma", collectedAt);
+  if (!greenhouse || greenhouse.location_scope !== "worldwide" || greenhouse.source !== "greenhouse") {
+    throw new Error("Greenhouse worldwide jobs should normalize");
+  }
+  if (normalizeGreenhouseAtsJob({
+    id: 2,
+    title: "Analyst",
+    absolute_url: "https://boards.greenhouse.io/figma/jobs/2",
+    location: { name: "United States" },
+  }, "Figma", collectedAt)) {
+    throw new Error("Country-restricted Greenhouse jobs should be rejected");
+  }
+
+  const lever = normalizeLeverAtsJob({
+    id: "lever-1",
+    text: "Remote Engineer",
+    hostedUrl: "https://jobs.lever.co/quantcast/lever-1",
+    categories: { location: "Anywhere", commitment: "Full-time" },
+  }, "Quantcast", collectedAt);
+  if (!lever || lever.location_scope !== "worldwide" || lever.source !== "lever") {
+    throw new Error("Lever worldwide jobs should normalize");
+  }
+
+  const ashby = normalizeAshbyAtsJob({
+    id: "ashby-1",
+    title: "Global Designer",
+    location: "Worldwide",
+    isRemote: true,
+    jobUrl: "https://jobs.ashbyhq.com/openai/ashby-1",
+  }, "OpenAI", collectedAt);
+  if (!ashby || ashby.location_scope !== "worldwide" || ashby.source !== "ashby") {
+    throw new Error("Ashby worldwide jobs should normalize");
+  }
+});
 
 Deno.test("Himalayas normalizer preserves the application link and expiry", () => {
   const collectedAt = new Date("2026-11-01T00:00:00.000Z");

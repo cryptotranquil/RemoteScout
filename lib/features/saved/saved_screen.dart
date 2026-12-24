@@ -82,16 +82,19 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     final text = Theme.of(context).textTheme;
     final saved = ref.watch(savedProvider);
     final profile = ref.watch(profileProvider).valueOrNull;
-    final lastSync = ref.watch(lastSyncProvider);
     final store = ref.read(storeProvider);
 
     return Scaffold(
       body: Column(
         children: [
-          ScoutAppHeader(
-            subtitle: formatSyncStamp(lastSync),
-            avatarName: profile?.name,
-            onAvatarTap: () => context.go('/profile'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+            child: Row(
+              children: [
+                Expanded(child: Text('Saved jobs', style: text.headlineSmall)),
+                ScoutAvatar(name: profile?.name ?? 'Remote Scout', size: 40),
+              ],
+            ),
           ),
           Expanded(
             child: saved.when(
@@ -138,7 +141,6 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                           spacing: ScoutSpace.sm,
                           runSpacing: ScoutSpace.xs,
                           children: [
-                            Text('Saved jobs', style: text.titleLarge),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: ScoutSpace.sm,

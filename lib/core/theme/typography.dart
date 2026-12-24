@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'scout_theme.dart';
 
-/// Manrope type ramp.
+/// Plus Jakarta Sans type ramp with Lobster reserved for signature titles.
 ///
 /// Sizes and line heights mirror the design system: 18/24 section titles,
 /// 15/20 job titles, 13/18 body, 11/14 labels and 10/12 meta stamps.
@@ -18,7 +18,7 @@ TextTheme buildTextTheme(Brightness brightness) {
     Color? color,
     double? letterSpacing,
   }) =>
-      GoogleFonts.manrope(
+      GoogleFonts.plusJakartaSans(
         fontSize: size,
         fontWeight: weight,
         height: lineHeight / size,
@@ -27,7 +27,7 @@ TextTheme buildTextTheme(Brightness brightness) {
       );
 
   return TextTheme(
-    displaySmall: style(30, FontWeight.w700, 38, letterSpacing: -0.4),
+    displaySmall: style(32, FontWeight.w400, 38, letterSpacing: 0),
     headlineMedium: style(24, FontWeight.w700, 32, letterSpacing: -0.3),
     headlineSmall: style(22, FontWeight.w600, 28, letterSpacing: -0.2),
     titleLarge: style(18, FontWeight.w600, 24, letterSpacing: -0.1),

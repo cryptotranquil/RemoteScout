@@ -27,6 +27,9 @@ import {
   normalizeHimalayas,
   normalizeJobicy,
   normalizeJooble,
+  normalizeGreenhouseAtsJob,
+  normalizeLeverAtsJob,
+  normalizeAshbyAtsJob,
   normalizeRemoteOk,
   normalizeRemotive,
   normalizeTheMuse,
@@ -51,8 +54,68 @@ const THEMUSE_MAX_PAGES = 3;
 const FINDWORK_URL = "https://findwork.dev/api/jobs/";
 const JOOBLE_URL = "https://jooble.org/api";
 const WEWORKREMOTELY_RSS_URL = "https://weworkremotely.com/remote-jobs.rss";
+const CURATED_ATS_BOARDS = {
+  greenhouse: ["figma", "stripe"],
+  lever: ["quantcast"],
+  ashby: ["openai", "linear", "ramp"],
+} as const;
 const WEWORKREMOTELY_USER_AGENT =
   "RemoteScout/1.0 (+https://github.com/cryptotranquil/RemoteScout)";
+
+async function fetchCuratedAtsBoards(
+  collectedAt: Date,
+  candidates: NormalizedJob[],
+): Promise<number> {
+  let skipped = 0;
+  const headers = { "User-Agent": WEWORKREMOTELY_USER_AGENT };
+
+  for (const slug of CURATED_ATS_BOARDS.greenhouse) {
+    const res = await fetch(
+      `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`,
+      { headers },
+    );
+    if (!res.ok) throw new Error(`Greenhouse ${slug}: HTTP ${res.status}`);
+    const payload = await res.json();
+    if (typeof payload !== "object" || payload === null || !("jobs" in payload) || !Array.isArray(payload.jobs)) {
+      throw new Error(`Greenhouse ${slug}: invalid response`);
+    }
+    for (const raw of payload.jobs) {
+      const job = normalizeGreenhouseAtsJob(raw, slug, collectedAt);
+      if (job) candidates.push(job); else skipped++;
+    }
+  }
+
+  for (const slug of CURATED_ATS_BOARDS.lever) {
+    const res = await fetch(
+      `https://api.lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`,
+      { headers },
+    );
+    if (!res.ok) throw new Error(`Lever ${slug}: HTTP ${res.status}`);
+    const payload = await res.json();
+    if (!Array.isArray(payload)) throw new Error(`Lever ${slug}: invalid response`);
+    for (const raw of payload) {
+      const job = normalizeLeverAtsJob(raw, slug, collectedAt);
+      if (job) candidates.push(job); else skipped++;
+    }
+  }
+
+  for (const slug of CURATED_ATS_BOARDS.ashby) {
+    const res = await fetch(
+      `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`,
+      { headers },
+    );
+    if (!res.ok) throw new Error(`Ashby ${slug}: HTTP ${res.status}`);
+    const payload = await res.json();
+    if (typeof payload !== "object" || payload === null || !("jobs" in payload) || !Array.isArray(payload.jobs)) {
+      throw new Error(`Ashby ${slug}: invalid response`);
+    }
+    for (const raw of payload.jobs) {
+      const job = normalizeAshbyAtsJob(raw, slug, collectedAt);
+      if (job) candidates.push(job); else skipped++;
+    }
+  }
+  return skipped;
+}
 
 async function fetchArbeitnow(
   collectedAt: Date,
@@ -452,6 +515,10 @@ Deno.serve(async (req) => {
     await runSource(
       "weworkremotely",
       () => fetchWeWorkRemotely(collectedAt, candidates),
+    );
+    await runSource(
+      "curated_ats",
+      () => fetchCuratedAtsBoards(collectedAt, candidates),
     );
 
     // Deterministic dedup: (source, external_id) via upsert conflict target,

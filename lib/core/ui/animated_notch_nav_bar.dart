@@ -167,7 +167,7 @@ class _AnimatedNotchNavBarState extends State<AnimatedNotchNavBar>
       );
     }
 
-    final phase = (progress - 0.7) / 0.3;
+    final phase = ((progress - 0.7) / 0.3).clamp(0.0, 1.0);
     final settle = Curves.easeOutCubic.transform(phase);
     final depth =
         Curves.easeOutBack.transform(phase).clamp(0.0, 1.12).toDouble();
@@ -188,14 +188,14 @@ class _AnimatedNotchNavBarState extends State<AnimatedNotchNavBar>
       amount = 1 - Curves.easeOutCubic.transform(progress / 0.3);
     }
     if (index == _targetIndex && progress > 0.7) {
-      amount = Curves.easeOutCubic.transform((progress - 0.7) / 0.3);
+      amount = Curves.easeOutCubic.transform(((progress - 0.7) / 0.3).clamp(0.0, 1.0));
     }
     return amount;
   }
 
   double _incomingIconOpacity(double progress) {
     if (!_isAnimating || progress <= 0.7) return 0;
-    return Curves.easeOutCubic.transform((progress - 0.7) / 0.3);
+    return Curves.easeOutCubic.transform(((progress - 0.7) / 0.3).clamp(0.0, 1.0));
   }
 
   double _outgoingIconOpacity(double progress) {

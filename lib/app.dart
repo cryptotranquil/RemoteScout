@@ -8,7 +8,7 @@ import 'data/push_notifications.dart';
 import 'data/providers.dart';
 import 'router.dart';
 
-/// JobRadar — personal remote-job discovery and application assistant.
+/// RemoteScout — personal remote-job discovery and application assistant.
 class RemoteScoutApp extends ConsumerStatefulWidget {
   const RemoteScoutApp({super.key});
 
@@ -40,7 +40,7 @@ class _RemoteScoutAppState extends ConsumerState<RemoteScoutApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'JobRadar',
+      title: 'RemoteScout',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),

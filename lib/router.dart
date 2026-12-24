@@ -12,6 +12,8 @@ import 'features/job_details/job_details_screen.dart';
 import 'features/onboarding/notification_prefs_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/welcome_screen.dart';
+import 'features/auth/sign_in_screen.dart';
+import 'features/auth/sign_up_screen.dart';
 import 'features/profile/edit_profile_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/statistics_screen.dart';
@@ -43,6 +45,8 @@ GoRouter buildRouter(
     refreshListenable: refresh,
     routes: [
       GoRoute(path: '/welcome', builder: (_, __) => const WelcomeScreen()),
+      GoRoute(path: '/sign-in', builder: (_, __) => const SignInScreen()),
+      GoRoute(path: '/sign-up', builder: (_, __) => const SignUpScreen()),
       GoRoute(
           path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
       GoRoute(

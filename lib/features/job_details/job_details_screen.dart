@@ -53,10 +53,19 @@ class JobDetailsScreen extends ConsumerWidget {
     return Scaffold(
       body: Column(
         children: [
-          ScoutAppHeader(
-            title: 'Job details',
-            onBack: () => context.pop(),
-            avatarName: profile?.name,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+            child: Row(
+              children: [
+                ScoutIconButton(
+                  icon: Icons.chevron_left,
+                  onPressed: () => context.pop(),
+                  tooltip: 'Back',
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Job details', style: Theme.of(context).textTheme.headlineSmall)),
+              ],
+            ),
           ),
           Expanded(
             child: ListView(
@@ -92,7 +101,7 @@ class JobDetailsScreen extends ConsumerWidget {
                     TextSpan(
                       children: [
                         const TextSpan(
-                          text: 'JobRadar direct guarantee: ',
+                          text: 'RemoteScout direct guarantee: ',
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         TextSpan(
@@ -473,7 +482,7 @@ class _SourceCard extends StatelessWidget {
           const SizedBox(height: ScoutSpace.xs),
           Text(
             'Last checked ${formatShortAgo(job.collectedAt)}. Always linked '
-            'back to the original listing — JobRadar never proxies your '
+            'back to the original listing — RemoteScout never proxies your '
             'application.',
             style: text.bodySmall,
           ),

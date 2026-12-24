@@ -36,27 +36,27 @@ Future<void> main() async {
         await synced.initialSync(); // offline-first cache warm-up
       } catch (e) {
         // Keep the live store so Discover refresh can retry and show the error.
-        debugPrint('JobRadar: initial Supabase sync failed — $e');
+        debugPrint('RemoteScout: initial Supabase sync failed — $e');
       }
       try {
         final timeZone = await PushNotificationService.currentTimeZone();
         await synced.savePrefs(synced.prefs.copyWith(timeZone: timeZone));
       } catch (e) {
-        debugPrint('JobRadar: could not refresh device time zone — $e');
+        debugPrint('RemoteScout: could not refresh device time zone — $e');
       }
       if (Env.isFirebaseConfigured) {
         try {
           pushNotificationService =
               await PushNotificationService.configure(client);
         } catch (e) {
-          debugPrint('JobRadar: push notifications unavailable — $e');
+          debugPrint('RemoteScout: push notifications unavailable — $e');
         }
       }
       // Pull fresh scored listings in the background — the UI is already up.
       unawaited(synced.refresh().then<void>((_) {}));
     } catch (e) {
       // Backend unreachable at boot: keep serving the local cache (TRD §7).
-      debugPrint('JobRadar: Supabase unavailable, staying local — $e');
+      debugPrint('RemoteScout: Supabase unavailable, staying local — $e');
       local.refreshUnavailableReason =
           'Supabase connection failed during startup: $e';
     }

@@ -393,6 +393,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   const SizedBox(height: ScoutSpace.sm),
                   ScoutStepProgress(total: _stepCount, current: _step),
                   const SizedBox(height: ScoutSpace.lg),
+                  Align(
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      height: 120,
+                      child: Image.asset(
+                        _step.isEven
+                            ? 'assets/illustrations/worldwide.jpeg'
+                            : 'assets/illustrations/binoculars.jpeg',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: ScoutSpace.lg),
                   Text(_stepTitle, style: text.headlineSmall),
                   const SizedBox(height: 2),
                   Text(_stepHint, style: text.bodySmall),
@@ -429,7 +442,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Your data stays on device. JobRadar never contacts '
+                          'Your data stays on device. RemoteScout never contacts '
                           'recruiters without your explicit action.',
                           style: text.labelSmall,
                         ),

@@ -34,16 +34,19 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
     final text = Theme.of(context).textTheme;
     final cards = ref.watch(applicationCardsProvider);
     final profile = ref.watch(profileProvider).valueOrNull;
-    final lastSync = ref.watch(lastSyncProvider);
     final store = ref.read(storeProvider);
 
     return Scaffold(
       body: Column(
         children: [
-          ScoutAppHeader(
-            subtitle: formatSyncStamp(lastSync),
-            avatarName: profile?.name,
-            onAvatarTap: () => context.go('/profile'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+            child: Row(
+              children: [
+                Expanded(child: Text('Applications', style: text.headlineSmall)),
+                ScoutAvatar(name: profile?.name ?? 'Remote Scout', size: 40),
+              ],
+            ),
           ),
           Expanded(
             child: cards.when(
@@ -220,7 +223,7 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
                           style: text.bodySmall,
                         ),
                         Text(
-                          'JobRadar never submits an application for you',
+                          'RemoteScout never submits an application for you',
                           style: text.labelSmall,
                         ),
                       ],

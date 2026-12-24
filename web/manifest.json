@@ -1,11 +1,11 @@
 {
-    "name": "JobRadar",
-    "short_name": "JobRadar",
+    "name": "RemoteScout",
+    "short_name": "RemoteScout",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#A0F0F0",
     "theme_color": "#A0F0F0",
-    "description": "Discover remote jobs worth your time.",
+    "description": "Personal remote-job discovery and application assistant.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
@@ -30,12 +30,6 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
-        },
-        {
-            "src": "icons/jobradar-mark-a-mono.svg",
-            "sizes": "any",
-            "type": "image/svg+xml",
-            "purpose": "monochrome"
         }
     ]
 }

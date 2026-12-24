@@ -20,18 +20,18 @@ class AppShell extends StatelessWidget {
       bottomNavigationBar: AnimatedNotchNavBar(
         items: const [
           AnimatedNotchNavBarItem(
-            icon: Icons.explore_outlined,
-            label: 'Discover',
+            icon: Icons.home_outlined,
+            label: 'Jobs',
           ),
           AnimatedNotchNavBarItem(
             icon: Icons.bookmark_outline,
             label: 'Saved',
           ),
           AnimatedNotchNavBarItem(
-            icon: Icons.work_outline,
+            icon: Icons.article_outlined,
             label: 'Applications',
           ),
-          AnimatedNotchNavBarItem(icon: Icons.tune, label: 'Profile'),
+          AnimatedNotchNavBarItem(icon: Icons.person_outline, label: 'Profile'),
         ],
         currentIndex: shell.currentIndex,
         onTap: shell.goBranch,

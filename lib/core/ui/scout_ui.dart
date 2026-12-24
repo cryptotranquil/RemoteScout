@@ -5,7 +5,7 @@ import '../theme/scout_theme.dart';
 export '../theme/scout_theme.dart';
 
 /// ---------------------------------------------------------------------------
-/// JobRadar component kit.
+/// RemoteScout component kit.
 ///
 /// One visual language everywhere: pure surfaces, hairline boundaries, near
 /// square badges and 8dp cards. Nothing here draws a shadow.
@@ -16,7 +16,7 @@ export '../theme/scout_theme.dart';
 class ScoutAppHeader extends StatelessWidget {
   const ScoutAppHeader({
     super.key,
-    this.title = 'JobRadar',
+    this.title = 'RemoteScout',
     this.subtitle,
     this.onBack,
     this.actions = const <Widget>[],
@@ -60,7 +60,13 @@ class ScoutAppHeader extends StatelessWidget {
                 color: colors.brandFill,
                 borderRadius: BorderRadius.circular(ScoutRadius.md),
               ),
-              child: Icon(Icons.radar, size: 18, color: colors.onBrand),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(ScoutRadius.md),
+                child: Image.asset(
+                  'assets/brand/remotescout_app_icon.jpeg',
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
             const SizedBox(width: ScoutSpace.sm),
             Expanded(

@@ -6,5 +6,6 @@ alter table public.jobs
   add constraint jobs_source_check
   check (source in (
     'remotive', 'remoteok', 'himalayas', 'jobicy', 'arbeitnow', 'adzuna',
-    'jooble', 'themuse', 'findwork', 'weworkremotely', 'manual'
+    'jooble', 'themuse', 'findwork', 'weworkremotely', 'greenhouse', 'lever',
+    'ashby', 'manual'
   ));

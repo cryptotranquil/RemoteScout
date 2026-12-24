@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/ui/scout_ui.dart';
 import '../../core/utils/formatters.dart';
@@ -92,10 +92,63 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Scaffold(
       body: Column(
         children: [
-          ScoutAppHeader(
-            subtitle: formatSyncStamp(lastSync),
-            avatarName: profile?.name,
-            onAvatarTap: () => context.go('/profile'),
+          Container(
+            margin: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: colors.primary,
+              borderRadius: BorderRadius.circular(ScoutRadius.xl),
+            ),
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            formatSyncStamp(lastSync),
+                            style: text.bodySmall?.copyWith(color: colors.onPrimaryFixed),
+                          ),
+                        ),
+                        ScoutAvatar(
+                          name: profile?.name ?? 'Remote Scout',
+                          size: 40,
+                          tone: colors.card,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Remote jobs',
+                      style: GoogleFonts.lobster(
+                        fontSize: 32,
+                        height: 38 / 32,
+                        color: colors.onPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${picks.length} new today',
+                      style: text.bodySmall?.copyWith(color: colors.onPrimaryFixed),
+                    ),
+                  ],
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: -12,
+                  child: IconButton.filledTonal(
+                    onPressed: _refresh,
+                    style: IconButton.styleFrom(
+                      backgroundColor: colors.card,
+                      foregroundColor: colors.primary,
+                    ),
+                    icon: const Icon(Icons.search),
+                  ),
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: today.when(

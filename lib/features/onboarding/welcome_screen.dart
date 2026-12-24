@@ -1,75 +1,89 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/ui/scout_ui.dart';
+import '../../core/theme/scout_theme.dart';
 
-/// First-run welcome (03_App_Flow.md §2).
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final palette = ScoutColors.of(context);
+    final colors = ScoutColors.of(context);
+    final text = Theme.of(context).textTheme;
+
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: IntrinsicHeight(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
+              constraints:
+                  BoxConstraints(minHeight: constraints.maxHeight - 64),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SizedBox(height: constraints.maxHeight * 0.18),
+                  Column(
                     children: [
-                      const Spacer(),
-                      Container(
-                        width: 132,
-                        height: 132,
-                        decoration: BoxDecoration(
-                          color: palette.primaryFixed,
-                          shape: BoxShape.circle,
+                      SizedBox(
+                        width: 240,
+                        height: 240,
+                        child: Image.asset(
+                          'assets/illustrations/workspace.jpeg',
+                          fit: BoxFit.contain,
                         ),
-                        child: Center(
-                          child: Icon(
-                            Icons.radar,
-                            size: 56,
-                            color: palette.onPrimaryFixed,
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Welcome to RemoteScout',
+                        textAlign: TextAlign.center,
+                        style: text.headlineMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'We look out for remote jobs that fit your skills.',
+                        textAlign: TextAlign.center,
+                        style: text.bodyMedium?.copyWith(color: colors.muted),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        height: 56,
+                        child: FilledButton(
+                          onPressed: () => context.push('/onboarding'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                            shape: const StadiumBorder(),
+                            padding: const EdgeInsets.only(left: 24, right: 8),
+                          ),
+                          child: Row(
+                            children: [
+                              const Expanded(child: Text('Get started')),
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                    color: colors.card, shape: BoxShape.circle),
+                                child: Icon(Icons.arrow_forward,
+                                    size: 18, color: colors.primary),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      const SizedBox(height: 36),
+                      const SizedBox(height: 16),
                       Text(
-                        'JobRadar',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.displaySmall,
+                        'No account required',
+                        style: text.bodyMedium?.copyWith(color: colors.muted),
                       ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'JobRadar finds jobs worth your time —\n'
-                        'a short, high-confidence shortlist every day,\n'
-                        'not another endless feed.',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                              color: palette.muted,
-                            ),
-                      ),
-                      const Spacer(),
-                      ScoutButton(
-                        filled: true,
-                        onPressed: () => context.push('/onboarding'),
-                        child: const Text('Get started'),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Worldwide-remote roles · Transparent match scores ·\n'
-                        'You always make the final Apply click.',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 8),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           ),

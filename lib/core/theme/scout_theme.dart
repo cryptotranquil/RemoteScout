@@ -6,23 +6,24 @@ import 'package:flutter/material.dart';
 /// These constants exist for places without a [BuildContext] (chart painters,
 /// static decoration) and for the light theme's canonical values.
 abstract final class Scout {
-  static const Color primary = Color(0xFF005454);
-  static const Color primaryContainer = Color(0xFF0D6E6E);
-  static const Color primaryFixed = Color(0xFFA0F0F0);
-  static const Color secondary = Color(0xFF006780);
-  static const Color tertiary = Color(0xFF3E4C60);
+  static const Color primary = Color(0xFF1F1F1D);
+  static const Color primaryContainer = Color(0xFF31302E);
+  static const Color primaryFixed = Color(0xFFE8E2D6);
+  static const Color secondary = Color(0xFF5F5E5D);
+  static const Color tertiary = Color(0xFF625E55);
   static const Color error = Color(0xFFBA1A1A);
-  static const Color canvas = Color(0xFFF9F9FF);
-  static const Color ink = Color(0xFF141B2B);
+  static const Color canvas = Color(0xFFF9F3E6);
+  static const Color ink = Color(0xFF1E1B14);
 }
 
 /// Corner radii used across the app. Geometry is deliberately restrained:
 /// badges are near-square, cards are 8, panels are 12.
 abstract final class ScoutRadius {
-  static const double badge = 3;
-  static const double sm = 6;
-  static const double md = 8;
-  static const double lg = 12;
+  static const double badge = 8;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
   static const double pill = 999;
 }
 
@@ -127,30 +128,30 @@ class ScoutColors extends ThemeExtension<ScoutColors> {
 
   static const ScoutColors light = ScoutColors(
     brightness: Brightness.light,
-    surface: Color(0xFFF9F9FF),
+    surface: Color(0xFFF9F3E6),
     card: Color(0xFFFFFFFF),
-    surfaceLow: Color(0xFFF1F3FF),
-    surfaceContainer: Color(0xFFE9EDFF),
-    surfaceHigh: Color(0xFFE1E8FD),
-    surfaceHighest: Color(0xFFDCE2F7),
-    onSurface: Color(0xFF141B2B),
-    muted: Color(0xFF3E4948),
-    outline: Color(0xFF6E7979),
-    outlineVariant: Color(0xFFBEC9C8),
-    primary: Color(0xFF005454),
+    surfaceLow: Color(0xFFF4EDE1),
+    surfaceContainer: Color(0xFFEEE8DB),
+    surfaceHigh: Color(0xFFE8E2D6),
+    surfaceHighest: Color(0xFFDFD9CD),
+    onSurface: Color(0xFF1E1B14),
+    muted: Color(0xFF625E55),
+    outline: Color(0xFF777771),
+    outlineVariant: Color(0xFFDFD9CD),
+    primary: Color(0xFF1F1F1D),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFF0D6E6E),
-    primaryFixed: Color(0xFFA0F0F0),
-    onPrimaryFixed: Color(0xFF004F50),
-    secondary: Color(0xFF006780),
-    secondaryFixed: Color(0xFFB7EAFF),
-    onSecondaryFixed: Color(0xFF004E61),
-    tertiary: Color(0xFF3E4C60),
-    tertiaryFixed: Color(0xFFD5E3FC),
+    primaryContainer: Color(0xFF31302E),
+    primaryFixed: Color(0xFFE8E2D6),
+    onPrimaryFixed: Color(0xFF1E1B14),
+    secondary: Color(0xFF5F5E5D),
+    secondaryFixed: Color(0xFFE8E2D6),
+    onSecondaryFixed: Color(0xFF1E1B14),
+    tertiary: Color(0xFF625E55),
+    tertiaryFixed: Color(0xFFF4EDE1),
     error: Color(0xFFBA1A1A),
     errorContainer: Color(0xFFFFDAD6),
     onErrorContainer: Color(0xFF93000A),
-    track: Color(0xFFE1E8FD),
+    track: Color(0xFFE8E2D6),
     onBrand: Color(0xFFFFFFFF),
   );
 

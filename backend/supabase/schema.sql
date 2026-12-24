@@ -34,7 +34,8 @@ create table if not exists public.jobs (
   source              text not null check (source in (
                         'remotive', 'remoteok', 'himalayas', 'jobicy',
                         'arbeitnow', 'adzuna', 'jooble', 'themuse',
-                        'findwork', 'weworkremotely', 'manual'
+                        'findwork', 'weworkremotely', 'greenhouse', 'lever', 'ashby',
+                        'manual'
                       )),
   title               text not null,
   company             text not null,

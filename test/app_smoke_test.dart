@@ -54,8 +54,9 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: RemoteScoutApp()));
     await _settle(tester);
 
-    expect(find.text('JobRadar'), findsOneWidget);
+    expect(find.text('Welcome to RemoteScout'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('No account required'), findsOneWidget);
 
     await tester.tap(find.text('Get started'));
     await _settle(tester);
@@ -72,7 +73,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('JobRadar'), findsOneWidget);
+    expect(find.text('Welcome to RemoteScout'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
@@ -223,17 +224,17 @@ void main() {
       await tester.runAsync(() => appStore.addJob(original));
     });
 
-    await tester.pumpWidget(const ProviderScope(child: RemoteScoutApp()));
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-    }
-
-    final detailsButton = find.byKey(const ValueKey('open-mock-01'));
-    await tester.ensureVisible(detailsButton);
-    await tester.tap(detailsButton);
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-    }
+    final refresh = AppRouterRefresh(appStore);
+    addTearDown(refresh.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(
+          theme: buildAppTheme(Brightness.light),
+          routerConfig: buildRouter(refresh, initialLocation: '/job/mock-01'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
       find.text('About the listing'),
