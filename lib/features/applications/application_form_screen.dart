@@ -313,13 +313,6 @@ class _ApplicationFormScreenState extends ConsumerState<ApplicationFormScreen> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               decoration: BoxDecoration(
                 color: palette.surface,
-                boxShadow: [
-                  BoxShadow(
-                    color: palette.outlineVariant,
-                    blurRadius: 14,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
               ),
               child: ScoutButton(
                 key: const ValueKey('save-application'),

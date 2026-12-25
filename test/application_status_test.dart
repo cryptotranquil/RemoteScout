@@ -33,16 +33,16 @@ void main() {
     expect(find.text('—'), findsNWidgets(2));
 
     // Move the pipeline to "Applied".
-    await tester.tap(find.byKey(ValueKey(
-        'status-${ApplicationStatus.values[3].label}'))); // Applied
+    await tester.tap(find.byKey(
+        ValueKey('status-${ApplicationStatus.values[3].label}'))); // Applied
     await tester.pumpAndSettle();
 
     // Applied date is auto-filled with today; follow-up stays unset.
     expect(find.text('—'), findsOneWidget);
 
     // And on to "Interview".
-    await tester.tap(find.byKey(ValueKey(
-        'status-${ApplicationStatus.values[4].label}'))); // Interview
+    await tester.tap(find.byKey(
+        ValueKey('status-${ApplicationStatus.values[4].label}'))); // Interview
     await tester.pumpAndSettle();
     expect(find.text('Interview'), findsWidgets);
   });
@@ -67,9 +67,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Add manually'), findsOneWidget);
-    // Section labels render uppercased (NeuSectionLabel).
-    expect(find.text('COVER LETTER'), findsOneWidget);
-    expect(find.text('NOTES & INTERVIEW DETAILS'), findsOneWidget);
+    expect(find.text('Cover letter'), findsOneWidget);
+    expect(find.text('Notes & interview details'), findsOneWidget);
     expect(find.text('Add to tracker'), findsOneWidget);
     expect(find.byKey(const ValueKey('follow-up-field')), findsOneWidget);
   });

@@ -154,6 +154,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final colors = ScoutColors.of(context);
     final text = Theme.of(context).textTheme;
     final profile = ref.watch(profileProvider).valueOrNull;
+    final roleSummary = profile?.targetRoles.take(2).join(', ') ?? '';
     final prefs = _draft ??
         ref.watch(prefsProvider).valueOrNull ??
         const NotificationPrefs();
@@ -178,7 +179,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             child: Column(
               children: [
-                ScoutAvatar(name: profile?.name ?? 'Remote Scout', size: 80, tone: colors.card),
+                ScoutAvatar(
+                  name: profile?.name ?? 'Remote Scout',
+                  size: 80,
+                  tone: colors.card,
+                ),
                 const SizedBox(height: 12),
                 Text(
                   profile?.name ?? 'Remote Scout',
@@ -191,8 +196,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  profile?.targetRoles.take(2).join(', ') ?? 'Job preferences',
-                  style: text.bodySmall?.copyWith(color: colors.onPrimaryFixed),
+                  roleSummary.isEmpty
+                      ? 'Your remote-job scout profile'
+                      : roleSummary,
+                  style: text.bodySmall?.copyWith(color: colors.onPrimary),
                 ),
               ],
             ),
@@ -211,19 +218,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ScoutSpace.xl,
                     ),
                     children: [
-                      _ProfileCard(
-                        profile: profile,
-                        threshold: prefs.minMatchScore,
-                        onEdit: () => context.push('/profile/edit'),
-                      ),
-                      const SizedBox(height: ScoutSpace.md),
                       Row(
                         children: [
-                          Icon(Icons.tune, size: 18, color: colors.primary),
-                          const SizedBox(width: 6),
                           Expanded(
-                            child: Text('Scout preferences',
-                                style: text.titleMedium),
+                            child: Text(
+                              'Your scout settings',
+                              style: text.titleLarge,
+                            ),
                           ),
                           ScoutButton(
                             label: 'Statistics',
@@ -236,81 +237,185 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       const SizedBox(height: ScoutSpace.sm),
                       ScoutCard(
+                        padding: EdgeInsets.zero,
+                        border: true,
                         child: Column(
                           children: [
-                            _RolesSection(
-                              profile: profile,
-                              onRemove: (role) async {
-                                final next = [...profile.targetRoles]
-                                  ..remove(role);
-                                await store.saveProfile(
-                                  profile.copyWith(targetRoles: next),
-                                );
-                              },
-                              onEdit: () => context.push('/profile/edit'),
-                            ),
-                            const ScoutDivider(verticalPadding: ScoutSpace.md),
-                            _SkillsSection(
-                              profile: profile,
-                              onEdit: () => context.push('/profile/edit'),
-                            ),
-                            const ScoutDivider(verticalPadding: ScoutSpace.md),
-                            _ThresholdSection(
-                              value: prefs.minMatchScore,
-                              onChanged: (value) => _edit(
-                                (next) => next.copyWith(minMatchScore: value),
+                            ExpansionTile(
+                              leading: const Icon(Icons.person_outline),
+                              title: Text('My details', style: text.titleSmall),
+                              subtitle: Text(
+                                'Name, email, CV',
+                                style: text.bodySmall,
                               ),
-                            ),
-                            const ScoutDivider(verticalPadding: ScoutSpace.md),
-                            _CompensationSection(
-                              profile: profile,
-                              onEditSalary: () => _editSalary(profile),
-                              onWorldwideChanged: (value) => store.saveProfile(
-                                profile.copyWith(
-                                  preferredCountries:
-                                      value ? const ['worldwide'] : const [],
+                              childrenPadding: const EdgeInsets.fromLTRB(
+                                ScoutSpace.lg,
+                                0,
+                                ScoutSpace.lg,
+                                ScoutSpace.md,
+                              ),
+                              children: [
+                                _ProfileCard(
+                                  profile: profile,
+                                  onEdit: () => context.push('/profile/edit'),
                                 ),
-                              ),
-                              onEditLocation: () =>
-                                  context.push('/profile/edit'),
+                              ],
                             ),
-                            const ScoutDivider(verticalPadding: ScoutSpace.md),
-                            _SourcesSection(
-                              sources: sources,
-                              live: Env.isLiveConfigured,
-                              onRefresh: () async {
-                                final result = await refreshScout(ref);
-                                if (!context.mounted) return;
-                                showFeedRefreshFeedback(
-                                  context,
-                                  isLive: result.isLive,
-                                  fetched: result.fetched,
-                                  inserted: result.inserted,
-                                  duplicatesDiscarded:
-                                      result.duplicatesDiscarded,
-                                  storedJobs: result.storedJobs,
-                                  visibleJobs: result.visibleJobs,
-                                  errors: result.errors,
-                                );
-                              },
-                            ),
-                            const ScoutDivider(verticalPadding: ScoutSpace.md),
-                            _NotificationSection(
-                              prefs: prefs,
-                              onDigestTime: _pickDigestTime,
-                              onThresholdChanged: (value) => _edit(
-                                (next) => next.copyWith(maxJobsPerDay: value),
+                            const ScoutDivider(verticalPadding: 0),
+                            ExpansionTile(
+                              leading: const Icon(Icons.tune),
+                              title: Text(
+                                'Job preferences',
+                                style: text.titleSmall,
                               ),
-                              onWeekendChanged: (value) => _edit(
-                                (next) => next.copyWith(weekendEnabled: value),
+                              subtitle: Text(
+                                'Roles, skills, salary, location',
+                                style: text.bodySmall,
                               ),
+                              childrenPadding: const EdgeInsets.fromLTRB(
+                                ScoutSpace.lg,
+                                0,
+                                ScoutSpace.lg,
+                                ScoutSpace.md,
+                              ),
+                              children: [
+                                _RolesSection(
+                                  profile: profile,
+                                  onRemove: (role) async {
+                                    final next = [...profile.targetRoles]
+                                      ..remove(role);
+                                    await store.saveProfile(
+                                      profile.copyWith(targetRoles: next),
+                                    );
+                                  },
+                                  onEdit: () => context.push('/profile/edit'),
+                                ),
+                                const ScoutDivider(
+                                  verticalPadding: ScoutSpace.md,
+                                ),
+                                _SkillsSection(
+                                  profile: profile,
+                                  onEdit: () => context.push('/profile/edit'),
+                                ),
+                                const ScoutDivider(
+                                  verticalPadding: ScoutSpace.md,
+                                ),
+                                _ThresholdSection(
+                                  value: prefs.minMatchScore,
+                                  onChanged: (value) => _edit(
+                                    (next) =>
+                                        next.copyWith(minMatchScore: value),
+                                  ),
+                                ),
+                                const ScoutDivider(
+                                  verticalPadding: ScoutSpace.md,
+                                ),
+                                _CompensationSection(
+                                  profile: profile,
+                                  onEditSalary: () => _editSalary(profile),
+                                  onWorldwideChanged: (value) =>
+                                      store.saveProfile(
+                                    profile.copyWith(
+                                      preferredCountries: value
+                                          ? const ['worldwide']
+                                          : const [],
+                                    ),
+                                  ),
+                                  onEditLocation: () =>
+                                      context.push('/profile/edit'),
+                                ),
+                                const ScoutDivider(
+                                  verticalPadding: ScoutSpace.md,
+                                ),
+                                _SourcesSection(
+                                  sources: sources,
+                                  live: Env.isLiveConfigured,
+                                  onRefresh: () async {
+                                    final result = await refreshScout(ref);
+                                    if (!context.mounted) return;
+                                    showFeedRefreshFeedback(
+                                      context,
+                                      isLive: result.isLive,
+                                      fetched: result.fetched,
+                                      inserted: result.inserted,
+                                      duplicatesDiscarded:
+                                          result.duplicatesDiscarded,
+                                      storedJobs: result.storedJobs,
+                                      visibleJobs: result.visibleJobs,
+                                      errors: result.errors,
+                                    );
+                                  },
+                                ),
+                              ],
                             ),
-                            const ScoutDivider(verticalPadding: ScoutSpace.md),
-                            _AppearanceSection(
-                              mode: themeMode,
-                              onChanged: (mode) => ref
-                                  .read(themeModeProvider.notifier)
-                                  .state = mode,
+                            const ScoutDivider(verticalPadding: 0),
+                            ExpansionTile(
+                              leading: const Icon(Icons.notifications_none),
+                              title: Text(
+                                'Notifications',
+                                style: text.titleSmall,
+                              ),
+                              subtitle: Text(
+                                'Digest time and alert preferences',
+                                style: text.bodySmall,
+                              ),
+                              childrenPadding: const EdgeInsets.fromLTRB(
+                                ScoutSpace.lg,
+                                0,
+                                ScoutSpace.lg,
+                                ScoutSpace.md,
+                              ),
+                              children: [
+                                _NotificationSection(
+                                  prefs: prefs,
+                                  onDigestTime: _pickDigestTime,
+                                  onThresholdChanged: (value) => _edit(
+                                    (next) =>
+                                        next.copyWith(maxJobsPerDay: value),
+                                  ),
+                                  onWeekendChanged: (value) => _edit(
+                                    (next) =>
+                                        next.copyWith(weekendEnabled: value),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const ScoutDivider(verticalPadding: 0),
+                            ExpansionTile(
+                              leading: const Icon(Icons.contrast),
+                              title: Text(
+                                'Appearance',
+                                style: text.titleSmall,
+                              ),
+                              subtitle: Text(
+                                themeMode.name,
+                                style: text.bodySmall,
+                              ),
+                              childrenPadding: const EdgeInsets.fromLTRB(
+                                ScoutSpace.lg,
+                                0,
+                                ScoutSpace.lg,
+                                ScoutSpace.md,
+                              ),
+                              children: [
+                                _AppearanceSection(
+                                  mode: themeMode,
+                                  onChanged: (mode) => ref
+                                      .read(themeModeProvider.notifier)
+                                      .state = mode,
+                                ),
+                              ],
+                            ),
+                            const ScoutDivider(verticalPadding: 0),
+                            ListTile(
+                              leading: const Icon(Icons.logout),
+                              title: Text('Sign out', style: text.titleSmall),
+                              subtitle: Text(
+                                'Leave this account',
+                                style: text.bodySmall,
+                              ),
+                              trailing: const Icon(Icons.arrow_forward),
+                              onTap: _signOut,
                             ),
                           ],
                         ),
@@ -322,16 +427,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         icon: Icons.save_outlined,
                         variant: ScoutButtonVariant.primary,
                         onPressed: _draft == null || _saving ? null : _save,
-                      ),
-                      const SizedBox(height: ScoutSpace.sm),
-                      OutlinedButton.icon(
-                        onPressed: _signOut,
-                        icon: const Icon(Icons.logout),
-                        label: const Text('Sign out'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(double.infinity, 48),
-                          shape: const StadiumBorder(),
-                        ),
                       ),
                       const SizedBox(height: ScoutSpace.sm),
                       Text(
@@ -381,19 +476,16 @@ String _sourceName(String source) {
 class _ProfileCard extends StatelessWidget {
   const _ProfileCard({
     required this.profile,
-    required this.threshold,
     required this.onEdit,
   });
 
   final Profile profile;
-  final int threshold;
   final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
     final colors = ScoutColors.of(context);
     final text = Theme.of(context).textTheme;
-    final roles = profile.targetRoles.take(2).join(' · ');
     return ScoutCard(
       padding: const EdgeInsets.all(ScoutSpace.md),
       child: Row(
@@ -408,49 +500,23 @@ class _ProfileCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        profile.name.isEmpty ? 'You' : profile.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleLarge,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.verified, size: 15, color: colors.primary),
-                  ],
-                ),
-                const SizedBox(height: 2),
                 Text(
-                  roles.isEmpty ? 'No target roles yet' : roles,
+                  profile.name.isEmpty ? 'You' : profile.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium,
+                ),
+                Text(
+                  profile.email.isEmpty ? 'Email not added' : profile.email,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodySmall,
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        'Scout active • threshold $threshold%',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            text.labelMedium!.copyWith(color: colors.primary),
-                      ),
-                    ),
-                  ],
+                Text(
+                  profile.cvUrl?.isNotEmpty == true
+                      ? 'CV link added'
+                      : 'CV link not added',
+                  style: text.labelSmall?.copyWith(color: colors.muted),
                 ),
               ],
             ),

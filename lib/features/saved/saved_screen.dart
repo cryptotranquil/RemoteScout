@@ -91,8 +91,23 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
             child: Row(
               children: [
-                Expanded(child: Text('Saved jobs', style: text.headlineSmall)),
-                ScoutAvatar(name: profile?.name ?? 'Remote Scout', size: 40),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Saved jobs', style: text.headlineMedium),
+                      Text(
+                        '${saved.valueOrNull?.length ?? 0} jobs to come back to',
+                        style: text.bodyMedium?.copyWith(color: colors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                ScoutAvatar(
+                  name: profile?.name ?? 'Remote Scout',
+                  size: 40,
+                  tone: colors.isDark ? colors.surfaceHigh : colors.primary,
+                ),
               ],
             ),
           ),

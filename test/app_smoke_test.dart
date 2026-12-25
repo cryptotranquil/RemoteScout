@@ -60,7 +60,7 @@ void main() {
 
     await tester.tap(find.text('Get started'));
     await _settle(tester);
-    expect(find.text('Who are you scouting as?'), findsOneWidget);
+    expect(find.text('What work do you want?'), findsOneWidget);
   });
 
   testWidgets('welcome content scrolls on a constrained viewport',
@@ -121,7 +121,7 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    expect(find.text('Scout preferences'), findsOneWidget);
+    expect(find.text('Your scout settings'), findsOneWidget);
   });
 
   testWidgets('saved tab stays stable on a narrow phone width', (tester) async {

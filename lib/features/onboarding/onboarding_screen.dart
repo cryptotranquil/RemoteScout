@@ -19,13 +19,6 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const int _stepCount = 5;
-  static const List<String> _stepNames = [
-    'Profile',
-    'Skills',
-    'Criteria setup',
-    'Location',
-    'Links',
-  ];
 
   int _step = 0;
 
@@ -99,19 +92,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   String get _stepTitle => switch (_step) {
-        0 => 'Who are you scouting as?',
-        1 => 'What tools do you know?',
+        0 => 'What work do you want?',
+        1 => 'What skills do you have?',
         2 => 'Define your scout criteria',
         3 => 'Where can you work from?',
         _ => 'Almost done — your links',
       };
 
   String get _stepHint => switch (_step) {
-        0 => 'Pick the roles you would genuinely apply for.',
-        1 => 'These are matched against every posting we crawl.',
+        0 => 'Pick one or more. You can change this later.',
+        1 => 'Pick your top skills so we can match you with the right jobs.',
         2 => 'Set the floor for what reaches you.',
         3 => 'Used to score timezone overlap on every listing.',
         _ => 'Optional — kept private on this device.',
+      };
+
+  String? get _stepIllustration => switch (_step) {
+        2 => 'assets/illustrations/binoculars.jpeg',
+        3 => 'assets/illustrations/worldwide.jpeg',
+        4 => 'assets/illustrations/workspace.jpeg',
+        _ => null,
       };
 
   Widget _stepBody(BuildContext context) {
@@ -349,105 +349,110 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = ScoutColors.of(context);
     final text = Theme.of(context).textTheme;
-    final percent = ((_step + 1) / _stepCount * 100).round();
+    final illustration = _stepIllustration;
+    final nextLabel = switch (_step) {
+      0 => 'Next: your skills',
+      1 => 'Next: criteria',
+      _ when _step == _stepCount - 1 => 'Save & generate recommendations',
+      _ => 'Next',
+    };
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            ScoutAppHeader(
-              title: 'Criteria setup',
-              onBack: _back,
-              avatarName: ref.watch(profileProvider).valueOrNull?.name,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                ScoutSpace.lg,
+                ScoutSpace.md,
+                ScoutSpace.lg,
+                0,
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      ScoutIconButton(
+                        icon: Icons.chevron_left,
+                        onPressed: _back,
+                        tooltip: 'Back',
+                        size: 40,
+                      ),
+                      Expanded(
+                        child: Text(
+                          'Step ${_step + 1} of $_stepCount',
+                          textAlign: TextAlign.center,
+                          style: text.labelLarge,
+                        ),
+                      ),
+                      const SizedBox(width: 40),
+                    ],
+                  ),
+                  const SizedBox(height: ScoutSpace.md),
+                  ScoutStepProgress(total: _stepCount, current: _step),
+                ],
+              ),
             ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
                   ScoutSpace.lg,
-                  ScoutSpace.xs,
+                  ScoutSpace.xl,
                   ScoutSpace.lg,
                   ScoutSpace.xl,
                 ),
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'STEP ${_step + 1} OF $_stepCount • ${_stepNames[_step].toUpperCase()}',
-                          style: text.labelMedium!.copyWith(
-                            color: colors.muted,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '$percent% complete',
-                        style: text.labelMedium!.copyWith(
-                          color: colors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: ScoutSpace.sm),
-                  ScoutStepProgress(total: _stepCount, current: _step),
-                  const SizedBox(height: ScoutSpace.lg),
-                  Align(
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      height: 120,
-                      child: Image.asset(
-                        _step.isEven
-                            ? 'assets/illustrations/worldwide.jpeg'
-                            : 'assets/illustrations/binoculars.jpeg',
-                        fit: BoxFit.contain,
+                  if (illustration != null) ...[
+                    Align(
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        height: 120,
+                        child: Image.asset(illustration, fit: BoxFit.contain),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: ScoutSpace.lg),
-                  Text(_stepTitle, style: text.headlineSmall),
+                    const SizedBox(height: ScoutSpace.lg),
+                  ],
+                  Text(_stepTitle, style: text.headlineMedium),
                   const SizedBox(height: 2),
                   Text(_stepHint, style: text.bodySmall),
                   const SizedBox(height: ScoutSpace.lg),
                   _stepBody(context),
-                  const SizedBox(height: ScoutSpace.xl),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                ScoutSpace.lg,
+                ScoutSpace.sm,
+                ScoutSpace.lg,
+                ScoutSpace.md,
+              ),
+              child: Column(
+                children: [
                   Row(
                     children: [
-                      ScoutButton(
-                        label: 'Back',
-                        expand: false,
-                        onPressed: _back,
+                      Icon(
+                        Icons.lock_outline,
+                        size: 14,
+                        color: ScoutColors.of(context).muted,
                       ),
-                      const SizedBox(width: ScoutSpace.sm),
+                      const SizedBox(width: ScoutSpace.xs),
                       Expanded(
-                        child: ScoutButton(
-                          key: const ValueKey('onboarding-next'),
-                          label: _step == _stepCount - 1
-                              ? 'Save & generate recommendations'
-                              : 'Next',
-                          trailingIcon: _step == _stepCount - 1
-                              ? Icons.arrow_forward
-                              : null,
-                          variant: ScoutButtonVariant.primary,
-                          onPressed: _next,
+                        child: Text(
+                          'Your data stays private. You decide when to apply.',
+                          style: text.labelSmall,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: ScoutSpace.sm),
-                  Row(
-                    children: [
-                      Icon(Icons.lock_outline, size: 14, color: colors.primary),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'Your data stays on device. RemoteScout never contacts '
-                          'recruiters without your explicit action.',
-                          style: text.labelSmall,
-                        ),
-                      ),
-                    ],
+                  ScoutButton(
+                    key: const ValueKey('onboarding-next'),
+                    label: nextLabel,
+                    trailingIcon: Icons.arrow_forward,
+                    variant: ScoutButtonVariant.primary,
+                    onPressed: _next,
                   ),
                 ],
               ),

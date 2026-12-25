@@ -109,7 +109,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         Expanded(
                           child: Text(
                             formatSyncStamp(lastSync),
-                            style: text.bodySmall?.copyWith(color: colors.onPrimaryFixed),
+                            style: text.bodySmall?.copyWith(color: colors.onPrimary),
                           ),
                         ),
                         ScoutAvatar(
@@ -131,7 +131,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '${picks.length} new today',
-                      style: text.bodySmall?.copyWith(color: colors.onPrimaryFixed),
+                      style: text.bodySmall?.copyWith(color: colors.onPrimary),
                     ),
                   ],
                 ),

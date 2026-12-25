@@ -43,8 +43,23 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
             child: Row(
               children: [
-                Expanded(child: Text('Applications', style: text.headlineSmall)),
-                ScoutAvatar(name: profile?.name ?? 'Remote Scout', size: 40),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Applications', style: text.headlineMedium),
+                      Text(
+                        'Track where you have applied',
+                        style: text.bodyMedium?.copyWith(color: colors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                ScoutAvatar(
+                  name: profile?.name ?? 'Remote Scout',
+                  size: 40,
+                  tone: colors.isDark ? colors.surfaceHigh : colors.primary,
+                ),
               ],
             ),
           ),
@@ -170,11 +185,12 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
                     const SizedBox(height: ScoutSpace.md),
                     _FunnelPanel(counts: counts, total: items.length),
                     const SizedBox(height: ScoutSpace.md),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: ScoutSpace.xs,
                       children: [
-                        Expanded(
-                          child: Text('Applications', style: text.titleSmall),
-                        ),
+                        Text('Applications', style: text.titleSmall),
                         Text('Sorted by next milestone',
                             style: text.labelSmall),
                       ],
@@ -467,11 +483,16 @@ class _FunnelPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: ScoutSpace.xs,
             children: [
-              Expanded(child: Text('Funnel velocity', style: text.labelLarge)),
-              Text('$interviewRate% interview conversion',
-                  style: text.labelSmall),
+              Text('Funnel velocity', style: text.labelLarge),
+              Text(
+                '$interviewRate% interview conversion',
+                style: text.labelSmall,
+              ),
             ],
           ),
           const SizedBox(height: ScoutSpace.sm),

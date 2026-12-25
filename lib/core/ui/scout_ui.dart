@@ -7,8 +7,8 @@ export '../theme/scout_theme.dart';
 /// ---------------------------------------------------------------------------
 /// RemoteScout component kit.
 ///
-/// One visual language everywhere: pure surfaces, hairline boundaries, near
-/// square badges and 8dp cards. Nothing here draws a shadow.
+/// One visual language everywhere: warm tonal surfaces, hairline boundaries,
+/// pill actions and softly rounded cards.
 /// ---------------------------------------------------------------------------
 
 /// App bar used by every tab: brand mark, screen name, sync stamp and the
@@ -201,18 +201,25 @@ class ScoutAvatar extends StatelessWidget {
     this.size = 32,
     this.squared = false,
     this.tone,
+    this.textColor,
   });
 
   final String name;
   final double size;
   final bool squared;
   final Color? tone;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
     final colors = ScoutColors.of(context);
     final fill = tone ?? colors.primaryFixed;
-    final ink = tone == null ? colors.onPrimaryFixed : colors.onBrand;
+    final ink = textColor ??
+        (tone == null
+            ? colors.onPrimaryFixed
+            : ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
+                ? Colors.white
+                : colors.onSurface);
     return Container(
       width: size,
       height: size,
@@ -274,19 +281,18 @@ class ScoutMonogram extends StatelessWidget {
   }
 }
 
-/// Flat card. Set [border] for standalone cards on the canvas; leave it off
-/// for lists where surface contrast is enough.
+/// Flat card with a subtle outline on the warm canvas.
 class ScoutCard extends StatelessWidget {
   const ScoutCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(ScoutSpace.md),
+    this.padding = const EdgeInsets.all(ScoutSpace.lg),
     this.margin,
-    this.radius = ScoutRadius.md,
+    this.radius = ScoutRadius.lg,
     this.inset = false,
     this.onTap,
     this.onLongPress,
-    this.border = false,
+    this.border = true,
     this.color,
   });
 
@@ -303,29 +309,25 @@ class ScoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ScoutColors.of(context);
-    final decoration = BoxDecoration(
-      color: color ?? (inset ? colors.surfaceLow : colors.card),
+    final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      border: border ? Border.all(color: colors.outlineVariant) : null,
+      side: border
+          ? BorderSide(color: colors.outlineVariant)
+          : BorderSide.none,
     );
-    final content = Container(
+    return Container(
       margin: margin,
-      padding: padding,
-      decoration: decoration,
-      child: child,
-    );
-    if (onTap == null && onLongPress == null) return content;
-    return Padding(
-      padding: EdgeInsets.zero,
       child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: decoration,
-          child: InkWell(
-            onTap: onTap,
-            onLongPress: onLongPress,
-            borderRadius: BorderRadius.circular(radius),
-            child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
+        color: color ?? (inset ? colors.surfaceLow : colors.card),
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          customBorder: shape,
+          child: Padding(
+            padding: padding ?? EdgeInsets.zero,
+            child: child,
           ),
         ),
       ),
@@ -347,7 +349,7 @@ class ScoutButton extends StatelessWidget {
     this.filled = false,
     this.expand = true,
     this.padding,
-    this.radius = ScoutRadius.md,
+    this.radius = ScoutRadius.pill,
     this.insetStyle = false,
     this.icon,
     this.trailingIcon,
@@ -400,7 +402,7 @@ class ScoutButton extends StatelessWidget {
       case ScoutButtonVariant.tonal:
         background = insetStyle ? colors.surfaceHigh : colors.surfaceContainer;
         foreground = colors.onSurface;
-        if (colors.isDark) border = BorderSide(color: colors.outlineVariant);
+        border = BorderSide(color: colors.outlineVariant);
     }
     if (!enabled) {
       background = colors.surfaceContainer;
@@ -492,12 +494,17 @@ class ScoutIconButton extends StatelessWidget {
         ? colors.brandFill
         : ghost || inset
             ? Colors.transparent
-            : colors.surfaceContainer;
+            : colors.card;
     final foreground = filled
         ? colors.onBrand
         : enabled
             ? colors.onSurface
             : colors.outline;
+    final shape = CircleBorder(
+      side: ghost || inset || filled
+          ? BorderSide.none
+          : BorderSide(color: colors.outlineVariant),
+    );
 
     final button = Semantics(
       button: true,
@@ -505,10 +512,10 @@ class ScoutIconButton extends StatelessWidget {
       label: tooltip,
       child: Material(
         color: background,
-        borderRadius: BorderRadius.circular(ScoutRadius.md),
+        shape: shape,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(ScoutRadius.md),
+          customBorder: shape,
           child: SizedBox(
             width: size,
             height: size,
@@ -521,7 +528,7 @@ class ScoutIconButton extends StatelessWidget {
   }
 }
 
-/// Hairline text field — 44dp tall, white/card surface, sharp focus border.
+/// Hairline text field on a card surface.
 class ScoutInput extends StatelessWidget {
   const ScoutInput({
     super.key,
@@ -530,6 +537,7 @@ class ScoutInput extends StatelessWidget {
     this.maxLines = 1,
     this.minLines,
     this.keyboardType,
+    this.textCapitalization = TextCapitalization.none,
     this.textInputAction,
     this.obscureText = false,
     this.onChanged,
@@ -546,6 +554,7 @@ class ScoutInput extends StatelessWidget {
   final int maxLines;
   final int? minLines;
   final TextInputType? keyboardType;
+  final TextCapitalization textCapitalization;
   final TextInputAction? textInputAction;
   final bool obscureText;
   final ValueChanged<String>? onChanged;
@@ -567,7 +576,7 @@ class ScoutInput extends StatelessWidget {
         top: maxLines > 1 ? ScoutSpace.sm : 0,
         bottom: maxLines > 1 ? ScoutSpace.sm : 0,
       ),
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: 48),
       decoration: BoxDecoration(
         color: enabled ? colors.card : colors.surfaceLow,
         borderRadius: BorderRadius.circular(radius),
@@ -585,6 +594,7 @@ class ScoutInput extends StatelessWidget {
               maxLines: maxLines,
               minLines: minLines,
               keyboardType: keyboardType,
+              textCapitalization: textCapitalization,
               textInputAction: textInputAction,
               obscureText: obscureText,
               onChanged: onChanged,
@@ -606,7 +616,7 @@ class ScoutInput extends StatelessWidget {
   }
 }
 
-/// Compact teal switch (36×20) used in preference rows.
+/// Compact neutral switch used in preference rows.
 class ScoutSwitch extends StatelessWidget {
   const ScoutSwitch({super.key, required this.value, required this.onChanged});
 
@@ -654,8 +664,7 @@ class ScoutSwitch extends StatelessWidget {
   }
 }
 
-/// Filter / selection chip. Selected chips are solid teal, idle chips are
-/// white with a hairline.
+/// Filter / selection chip. Selected chips use the primary ink surface.
 class ScoutFilterPill extends StatelessWidget {
   const ScoutFilterPill({
     super.key,
@@ -689,13 +698,9 @@ class ScoutFilterPill extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: selected ? colors.brandFill : colors.card,
-            borderRadius: BorderRadius.circular(ScoutRadius.md),
+            borderRadius: BorderRadius.circular(ScoutRadius.pill),
             border: Border.all(
-              color: selected
-                  ? colors.brandFill
-                  : colors.isDark
-                      ? colors.outlineVariant
-                      : Colors.transparent,
+              color: selected ? colors.brandFill : colors.outlineVariant,
             ),
           ),
           child: Row(
@@ -730,7 +735,7 @@ class ScoutFilterPill extends StatelessWidget {
 
 enum ScoutBadgeTone { solid, tonal, soft, warning, info, outline }
 
-/// Near-square metadata badge (match %, location, status).
+/// Compact metadata badge (match %, location, status).
 class ScoutBadge extends StatelessWidget {
   const ScoutBadge({
     super.key,
@@ -784,7 +789,7 @@ class ScoutBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(ScoutRadius.badge),
+        borderRadius: BorderRadius.circular(ScoutRadius.pill),
         border: border,
       ),
       child: Row(
@@ -819,10 +824,9 @@ class ScoutSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = ScoutColors.of(context);
     final label = Text(
-      text.toUpperCase(),
+      text,
       style: Theme.of(context).textTheme.labelMedium!.copyWith(
             color: colors.muted,
-            letterSpacing: 0.6,
           ),
     );
     if (trailing == null) return label;
@@ -867,7 +871,7 @@ class ScoutStepper extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: active ? colors.brandFill : colors.surfaceContainer,
-                  borderRadius: BorderRadius.circular(ScoutRadius.md),
+                  borderRadius: BorderRadius.circular(ScoutRadius.pill),
                 ),
                 child: Text(
                   steps[i],
@@ -899,21 +903,14 @@ class ScoutStepProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ScoutColors.of(context);
-    return Row(
-      children: [
-        for (var i = 0; i < total; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(
-            child: Container(
-              height: 6,
-              decoration: BoxDecoration(
-                color: i <= current ? colors.brandFill : colors.surfaceHighest,
-                borderRadius: BorderRadius.circular(ScoutRadius.badge),
-              ),
-            ),
-          ),
-        ],
-      ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(ScoutRadius.pill),
+      child: LinearProgressIndicator(
+        minHeight: 6,
+        value: total == 0 ? 0 : (current + 1) / total,
+        color: colors.brandFill,
+        backgroundColor: colors.surfaceHigh,
+      ),
     );
   }
 }

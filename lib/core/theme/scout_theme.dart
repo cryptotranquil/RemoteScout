@@ -16,8 +16,7 @@ abstract final class Scout {
   static const Color ink = Color(0xFF1E1B14);
 }
 
-/// Corner radii used across the app. Geometry is deliberately restrained:
-/// badges are near-square, cards are 8, panels are 12.
+/// Corner radii used across the app.
 abstract final class ScoutRadius {
   static const double badge = 8;
   static const double sm = 8;
@@ -96,14 +95,14 @@ class ScoutColors extends ThemeExtension<ScoutColors> {
   final Color outline;
   final Color outlineVariant;
 
-  /// Deep teal — primary actions, active tabs, prices.
+  /// Charcoal ink in light mode and warm ivory in dark mode.
   final Color primary;
   final Color onPrimary;
 
-  /// Slightly lighter teal for secondary calls to action.
+  /// Tonal primary surface.
   final Color primaryContainer;
 
-  /// Pale teal fill (match badges, selected markers).
+  /// Soft primary surface for badges and selected markers.
   final Color primaryFixed;
   final Color onPrimaryFixed;
 
@@ -157,31 +156,31 @@ class ScoutColors extends ThemeExtension<ScoutColors> {
 
   static const ScoutColors dark = ScoutColors(
     brightness: Brightness.dark,
-    surface: Color(0xFF0C0E12),
-    card: Color(0xFF181A20),
-    surfaceLow: Color(0xFF111317),
-    surfaceContainer: Color(0xFF1E2229),
-    surfaceHigh: Color(0xFF282D38),
-    surfaceHighest: Color(0xFF2C3240),
-    onSurface: Color(0xFFF8FAFC),
-    muted: Color(0xFF94A3B8),
-    outline: Color(0xFF64748B),
-    outlineVariant: Color(0xFF262A34),
-    primary: Color(0xFF14B8A6),
-    onPrimary: Color(0xFF04201F),
-    primaryContainer: Color(0xFF0D9488),
-    primaryFixed: Color(0xFF0F3D3E),
-    onPrimaryFixed: Color(0xFF2DD4BF),
-    secondary: Color(0xFF22D3EE),
-    secondaryFixed: Color(0xFF0E3A46),
-    onSecondaryFixed: Color(0xFF7DD3FC),
-    tertiary: Color(0xFF2DD4BF),
-    tertiaryFixed: Color(0xFF1A383D),
-    error: Color(0xFFF87171),
-    errorContainer: Color(0xFF3A1519),
-    onErrorContainer: Color(0xFFFECACA),
-    track: Color(0xFF262A34),
-    onBrand: Color(0xFFFFFFFF),
+    surface: Color(0xFF15130C),
+    card: Color(0xFF100E08),
+    surfaceLow: Color(0xFF1E1B14),
+    surfaceContainer: Color(0xFF222018),
+    surfaceHigh: Color(0xFF2C2A22),
+    surfaceHighest: Color(0xFF37352C),
+    onSurface: Color(0xFFE8E2D6),
+    muted: Color(0xFFC7C7BF),
+    outline: Color(0xFF91918A),
+    outlineVariant: Color(0xFF464741),
+    primary: Color(0xFFE5E2DE),
+    onPrimary: Color(0xFF1F1F1D),
+    primaryContainer: Color(0xFF31302E),
+    primaryFixed: Color(0xFF31302E),
+    onPrimaryFixed: Color(0xFFF6F0E4),
+    secondary: Color(0xFFC9C6C4),
+    secondaryFixed: Color(0xFF474745),
+    onSecondaryFixed: Color(0xFFF6F0E4),
+    tertiary: Color(0xFFC9C6C4),
+    tertiaryFixed: Color(0xFF222018),
+    error: Color(0xFFFFB4AB),
+    errorContainer: Color(0xFF93000A),
+    onErrorContainer: Color(0xFFFFDAD6),
+    track: Color(0xFF464741),
+    onBrand: Color(0xFFF6F0E4),
   );
 
   static ScoutColors of(BuildContext context) =>
