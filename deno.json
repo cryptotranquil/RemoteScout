@@ -1,7 +1,7 @@
 {
   "tasks": {
     "check": "deno check backend/functions/**/*.ts",
-    "test": "deno test backend/functions/_shared/*_test.ts",
+    "test": "deno test backend/functions/_shared/*_test.ts backend/functions/score-jobs/*_test.ts",
     "fmt": "deno fmt backend/functions/**/*.ts"
   },
   "imports": {

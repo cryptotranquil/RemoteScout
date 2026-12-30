@@ -151,10 +151,12 @@ class SearchOnSites extends StatefulWidget {
     super.key,
     this.initialKeywords = '',
     this.launchSearch,
+    this.initiallyExpanded = false,
   });
 
   final String initialKeywords;
   final SearchSiteLauncher? launchSearch;
+  final bool initiallyExpanded;
 
   @override
   State<SearchOnSites> createState() => _SearchOnSitesState();
@@ -244,6 +246,7 @@ class _SearchOnSitesState extends State<SearchOnSites> {
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
+            initiallyExpanded: widget.initiallyExpanded,
             leading: Icon(Icons.travel_explore, color: colors.primary),
             title: Text('Search on other job sites', style: text.titleSmall),
             subtitle: Text(

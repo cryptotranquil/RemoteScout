@@ -66,6 +66,49 @@ void main() {
     expect(find.text('Details'), findsOneWidget);
   });
 
+  testWidgets('keeps source errors behind a concise details disclosure',
+      (tester) async {
+    const sourceError =
+        'adzuna: Error: missing Supabase secrets ADZUNA_APP_ID and ADZUNA_APP_KEY';
+    await tester.binding.setSurfaceSize(const Size(1000, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showFeedRefreshDetails(
+                context,
+                isLive: true,
+                fetched: 59,
+                inserted: 0,
+                duplicatesDiscarded: 54,
+                storedJobs: 793,
+                visibleJobs: 793,
+                errors: const [sourceError],
+              ),
+              child: const Text('Refresh'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Refresh'));
+    await tester.pumpAndSettle();
+
+    expect(
+        find.text('1 job source could not be refreshed. '
+            'Your existing jobs are still available.'),
+        findsOneWidget);
+    expect(find.text('Technical details'), findsOneWidget);
+    expect(find.text(sourceError), findsNothing);
+
+    await tester.tap(find.text('Technical details'));
+    await tester.pumpAndSettle();
+    expect(find.text(sourceError), findsOneWidget);
+  });
+
   testWidgets('reports when Supabase jobs are hidden from the app',
       (tester) async {
     await tester.pumpWidget(

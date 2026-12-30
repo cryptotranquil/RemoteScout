@@ -1,4 +1,4 @@
-import 'package:fl_chart/fl_chart.dart';
+ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/ui/scout_ui.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
-
 
 /// Statistics (04_UIUX_Design.md §4.7) — fl_chart inside soft cards.
 class StatisticsScreen extends ConsumerWidget {
@@ -32,7 +31,8 @@ class StatisticsScreen extends ConsumerWidget {
                   tooltip: 'Back',
                 ),
                 const SizedBox(width: 14),
-                Text('Statistics', style: Theme.of(context).textTheme.titleLarge),
+                Text('Statistics',
+                    style: Theme.of(context).textTheme.titleLarge),
               ],
             ),
             const SizedBox(height: 18),
@@ -73,8 +73,10 @@ class StatisticsScreen extends ConsumerWidget {
               Text(
                 'Scores are explainable: skills 40 · title 25 · location 20 · '
                 'experience 10 · freshness 5.',
-                style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                    color: palette.muted),
+                style: Theme.of(context)
+                    .textTheme
+                    .labelSmall!
+                    .copyWith(color: palette.muted),
               ),
             ],
           ],
@@ -115,6 +117,7 @@ class _ChartCard extends StatelessWidget {
 FlTitlesData _titles({
   required Widget Function(double) bottom,
   bool showLeft = true,
+  double interval = 1,
 }) {
   return FlTitlesData(
     topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -122,7 +125,8 @@ FlTitlesData _titles({
     leftTitles: AxisTitles(
       sideTitles: SideTitles(
         showTitles: showLeft,
-        reservedSize: 30,
+        reservedSize: 34,
+        interval: interval,
         getTitlesWidget: (value, meta) => Text(
           value.toInt().toString(),
           style: const TextStyle(fontSize: 10),
@@ -140,6 +144,22 @@ FlTitlesData _titles({
       ),
     ),
   );
+}
+
+double _chartMaxY(int highestValue) {
+  final interval = highestValue <= 5
+      ? 1.0
+      : highestValue <= 20
+          ? 5.0
+          : 10.0;
+  return ((highestValue / interval).ceil() + 1) * interval;
+}
+
+double _chartInterval(double maxY) {
+  if (maxY <= 5) return 1;
+  if (maxY <= 20) return 5;
+  if (maxY <= 60) return 10;
+  return (maxY / 6).ceilToDouble();
 }
 
 class _ApplicationsOverTime extends StatelessWidget {
@@ -160,12 +180,13 @@ class _ApplicationsOverTime extends StatelessWidget {
     final spots = [
       for (var i = 0; i < 8; i++) FlSpot(i.toDouble(), buckets[i]),
     ];
-    final maxY = buckets.reduce((a, b) => a > b ? a : b);
+    final highest = buckets.reduce((a, b) => a > b ? a : b).toInt();
+    final maxY = _chartMaxY(highest);
 
     return LineChart(
       LineChartData(
         minY: 0,
-        maxY: (maxY + 1).clamp(2, double.infinity),
+        maxY: maxY,
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
@@ -176,6 +197,7 @@ class _ApplicationsOverTime extends StatelessWidget {
         ),
         borderData: FlBorderData(show: false),
         titlesData: _titles(
+          interval: _chartInterval(maxY),
           bottom: (v) {
             final weekLabel = 8 - v.toInt();
             return Text(weekLabel <= 0 ? 'now' : '-${weekLabel}w',
@@ -190,8 +212,7 @@ class _ApplicationsOverTime extends StatelessWidget {
             barWidth: 3,
             dotData: FlDotData(
               show: true,
-              getDotPainter: (spot, percent, bar, index) =>
-                  FlDotCirclePainter(
+              getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
                 radius: 3,
                 color: Scout.secondary,
                 strokeWidth: 0,
@@ -220,8 +241,8 @@ class _StatusFunnel extends StatelessWidget {
     for (final card in cards) {
       counts[card.application.status] = counts[card.application.status]! + 1;
     }
-    final maxY =
-        counts.values.reduce((a, b) => a > b ? a : b).toDouble().clamp(1, 20);
+    final highest = counts.values.reduce((a, b) => a > b ? a : b);
+    final maxY = _chartMaxY(highest);
 
     return BarChart(
       BarChartData(
@@ -237,6 +258,7 @@ class _StatusFunnel extends StatelessWidget {
         ),
         borderData: FlBorderData(show: false),
         titlesData: _titles(
+          interval: _chartInterval(maxY),
           bottom: (v) {
             final i = v.toInt();
             if (i < 0 || i >= statuses.length) return const SizedBox.shrink();
@@ -290,7 +312,8 @@ class _ScoreDistribution extends StatelessWidget {
                           : 0;
       buckets[i] += 1;
     }
-    final maxY = buckets.reduce((a, b) => a > b ? a : b).toDouble().clamp(1, 50);
+    final highest = buckets.reduce((a, b) => a > b ? a : b).toInt();
+    final maxY = _chartMaxY(highest);
 
     return BarChart(
       BarChartData(
@@ -306,6 +329,7 @@ class _ScoreDistribution extends StatelessWidget {
         ),
         borderData: FlBorderData(show: false),
         titlesData: _titles(
+          interval: _chartInterval(maxY),
           bottom: (v) {
             final i = v.toInt();
             if (i < 0 || i >= labels.length) return const SizedBox.shrink();

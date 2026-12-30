@@ -2,16 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/ui/scout_ui.dart';
-import '../../core/utils/formatters.dart';
 import '../../data/app_store.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
 
-/// Scannable job row used by Discover and Saved.
-///
-/// Reading order matches the design: who/where at the top, the role in the
-/// largest type, then match + eligibility, money, and finally the reason the
-/// matcher surfaced it.
+/// Compact recommendation row, following the Stitch Jobs screen.
 class JobCard extends StatelessWidget {
   const JobCard({
     super.key,
@@ -44,116 +39,78 @@ class JobCard extends StatelessWidget {
       onLongPress: onReportExpired,
       child: ScoutCard(
         onTap: () => context.push('/job/${job.id}'),
-        padding: const EdgeInsets.all(ScoutSpace.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ScoutSpace.md,
+          vertical: ScoutSpace.sm,
+        ),
+        child: Row(
           children: [
-            Row(
-              children: [
-                ScoutMonogram(label: job.company, size: 24),
-                const SizedBox(width: ScoutSpace.xs),
-                Flexible(
-                  child: Text(
-                    job.company,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    job.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleSmall,
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text('•', style: text.labelSmall),
-                ),
-                Flexible(child: ScoutSourceBadge(source: job.source)),
-                const Spacer(),
-                Text(
-                  formatShortAgo(job.publishedAt),
-                  style: text.labelSmall,
-                ),
-              ],
-            ),
-            const SizedBox(height: ScoutSpace.sm),
-            Text(
-              job.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: text.titleLarge,
-            ),
-            const SizedBox(height: ScoutSpace.xs + 2),
-            ScoutBadgeWrap(
-              children: [
-                ScoutBadge(
-                  label:
-                      '${match.matchScore}% Match • ${formatFitLabel(match.matchScore)}',
-                  tone: ScoutBadgeTone.solid,
-                ),
-                ScoutLocationBadge(
-                  scope: job.locationScope.wire,
-                  detail: job.locationText,
-                ),
-              ],
-            ),
-            const SizedBox(height: ScoutSpace.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    formatSalaryFull(job),
+                  const SizedBox(height: 2),
+                  Text(
+                    job.company,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.titleSmall!.copyWith(color: colors.primary),
+                    style: text.bodySmall,
                   ),
-                ),
-                const SizedBox(width: ScoutSpace.sm),
-                Text(job.employmentLabel, style: text.labelSmall),
-              ],
-            ),
-            if (match.matchReason.isNotEmpty) ...[
-              const SizedBox(height: ScoutSpace.sm),
-              ScoutNotice(
-                icon: Icons.auto_awesome,
-                child: Text(
-                  match.matchReason,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                ],
               ),
-            ],
-            const SizedBox(height: ScoutSpace.sm),
-            Row(
-              children: [
-                ScoutButton(
-                  key: ValueKey('save-${job.id}'),
-                  label: saved ? 'Saved' : 'Save',
-                  icon: saved ? Icons.bookmark : Icons.bookmark_outline,
-                  onPressed: saved ? null : onSave,
-                  dense: true,
-                  expand: false,
-                ),
-                const SizedBox(width: ScoutSpace.xs + 2),
-                ScoutButton(
-                  key: ValueKey('reject-${job.id}'),
-                  label: 'Pass',
-                  icon: Icons.close,
-                  variant: ScoutButtonVariant.text,
-                  onPressed: onReject,
-                  dense: true,
-                  expand: false,
-                ),
-                const SizedBox(width: ScoutSpace.sm),
-                Flexible(
-                  child: ScoutButton(
-                    key: ValueKey('open-${job.id}'),
-                    label: 'View details',
-                    trailingIcon: Icons.arrow_forward,
-                    variant: ScoutButtonVariant.primary,
-                    onPressed: () => context.push('/job/${job.id}'),
-                    dense: true,
-                    expand: true,
-                  ),
-                ),
-              ],
             ),
+            const SizedBox(width: ScoutSpace.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ScoutSpace.sm,
+                vertical: ScoutSpace.xs,
+              ),
+              decoration: BoxDecoration(
+                color: colors.surfaceLow,
+                borderRadius: BorderRadius.circular(ScoutRadius.pill),
+              ),
+              child: Text(
+                '${match.matchScore}%',
+                style: text.labelMedium,
+              ),
+            ),
+            IconButton(
+              key: ValueKey('save-${job.id}'),
+              tooltip: saved ? 'Already saved' : 'Save job',
+              onPressed: saved ? null : onSave,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                saved ? Icons.bookmark : Icons.bookmark_border,
+                color: colors.primary,
+              ),
+            ),
+            if (onReject != null || onReportExpired != null)
+              PopupMenuButton<String>(
+                tooltip: 'More job actions',
+                onSelected: (action) {
+                  if (action == 'pass') onReject?.call();
+                  if (action == 'expired') onReportExpired?.call();
+                },
+                itemBuilder: (context) => [
+                  if (onReject != null)
+                    PopupMenuItem(
+                      key: ValueKey('reject-${job.id}'),
+                      value: 'pass',
+                      child: const Text('Not interested'),
+                    ),
+                  if (onReportExpired != null)
+                    const PopupMenuItem(
+                      value: 'expired',
+                      child: Text('Report expired'),
+                    ),
+                ],
+              ),
           ],
         ),
       ),

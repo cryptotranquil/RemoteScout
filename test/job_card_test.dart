@@ -36,7 +36,7 @@ void main() {
     createdAt: DateTime.now(),
   );
 
-  testWidgets('job card shows title, company, score, source and location',
+  testWidgets('job card shows the role, company and match score',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -46,14 +46,10 @@ void main() {
 
     expect(find.text('Junior Data Analyst'), findsOneWidget);
     expect(find.text('Example Labs'), findsOneWidget);
-    expect(find.text('88% Match • Strong Fit'), findsOneWidget);
-    expect(find.text('Worldwide'), findsOneWidget);
-    expect(find.text('via Remotive'), findsOneWidget);
-    expect(find.text('\$28,000 – \$38,000 USD'), findsOneWidget);
+    expect(find.text('88%'), findsOneWidget);
   });
 
-  testWidgets('Save and Reject buttons fire their callbacks',
-      (tester) async {
+  testWidgets('Save and Reject buttons fire their callbacks', (tester) async {
     var saved = 0;
     var rejected = 0;
     await tester.pumpWidget(MaterialApp(
@@ -68,6 +64,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('save-mock-01')));
     await tester.pump();
+    await tester.tap(find.byTooltip('More job actions'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('reject-mock-01')));
     await tester.pump();
 

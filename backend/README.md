@@ -27,6 +27,9 @@ backend/
    - `supabase/schema.sql`
    - `supabase/rls.sql`
    - `supabase/push_tokens.sql` (for an existing deployment being upgraded)
+   - Existing projects must apply
+     `supabase/migrations/20261229120000_incremental_job_scoring.sql` to add
+     the batched scoring RPC before deploying the updated `score-jobs`.
 2. Enable the `pg_cron` and `pg_net` extensions (Dashboard → Extensions).
 3. Deploy all four Edge Functions from the repository root:
 
@@ -79,7 +82,10 @@ The Flutter app talks to this backend through `lib/data/supabase/synced_store.da
   application rows, `source = 'manual'` job inserts, and the
   `report_expired_job` RPC.
 - "Force refresh from sources" (Profile tab) and pull-to-refresh (Discover)
-  invoke the `fetch-jobs` + `score-jobs` functions, then pull results.
+  invoke `fetch-jobs`, then score only its newly inserted job IDs. Scheduled
+  scoring fills missing profile matches; profile changes explicitly request a
+  full rescore. Batched score writes update only score/reason fields, preserving
+  saved, seen, and rejected flags.
   Refresh feedback reports eligible/inserted counts and displays worker or
   sync errors; local-only builds explicitly say when they did not contact
   Supabase.
@@ -91,7 +97,7 @@ the single-user MVP (or swap `ensureSignedIn()` for your preferred method).
 
 The fetch worker uses the Remotive and Remote OK feeds, the public Himalayas
 Jobs API (`https://himalayas.app/jobs/api?limit=20`), Jobicy's public jobs API
-(`https://jobicy.com/api/v2/remote-jobs`), Arbeitnow, Adzuna, Jooble, The Muse,
+(`https://jobicy.com/api/v2/remote-jobs`), Arbeitnow, Adzuna, Jooble,
 Findwork.dev, and the We Work Remotely RSS feed. Each source is fetched and
 normalized independently; a failure is reported in the worker response and
 does not stop other sources. New sources are filtered conservatively to jobs
@@ -106,10 +112,15 @@ worldwide location before ingestion. The public API needs no key; its
 [documentation](https://jobi.cy/apidocs) requires clear Jobicy credit and
 linking to its listing, which the app displays and opens from job details.
 
+The Muse integration is disabled because its configured public jobs endpoint
+currently returns HTTP 404. It is not retried on refresh, so this known endpoint
+failure no longer obscures other source results.
+
 Adzuna is queried across a fixed set of country endpoints and then filtered
-for explicit worldwide eligibility; this may return few results. The Muse's
-public API may be unavailable from some environments. If a provider rejects
-its request, that source reports its own error and the other sources continue.
+for explicit worldwide eligibility; this may return few results. Adzuna is
+disabled until both `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` are configured. If a
+provider rejects its request, that source reports its own error and the other
+sources continue.
 
 Set these as Supabase Edge Function secrets (never as GitHub APK-build
 secrets or Flutter `--dart-define` values):
@@ -118,8 +129,9 @@ secrets or Flutter `--dart-define` values):
 npx supabase secrets set ADZUNA_APP_ID=... ADZUNA_APP_KEY=... JOOBLE_API_KEY=... FINDWORK_API_KEY=... --project-ref YOUR_PROJECT_REF
 ```
 
-Adzuna, Jooble, and Findwork.dev require credentials; Arbeitnow, The Muse,
-Himalayas, Jobicy, Remotive, Remote OK, and We Work Remotely need no key.
+Adzuna, Jooble, and Findwork.dev require credentials; Arbeitnow, Himalayas,
+Jobicy, Remotive, Remote OK, and We Work Remotely need no key. The Muse is
+currently disabled because its public jobs endpoint returns HTTP 404.
 Missing or rejected credentials only disable that source for the run.
 We Work Remotely is fetched from its RSS feed with a named user agent and only
 explicit worldwide listings are ingested.

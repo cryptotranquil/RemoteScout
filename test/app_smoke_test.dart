@@ -91,7 +91,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
-    expect(find.text("Today's Recommendations"), findsOneWidget);
+    expect(find.text('Best matches'), findsOneWidget);
     // High-match mock (Junior Data Analyst @ Example Labs) is recommended.
     expect(find.text('Junior Data Analyst'), findsWidgets);
     expect(find.text('Example Labs'), findsWidgets);
@@ -115,13 +115,13 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    expect(find.text('Tracker'), findsOneWidget);
+    expect(find.text('Add an application'), findsOneWidget);
 
     await tester.tap(find.text('Profile').last);
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    expect(find.text('Your scout settings'), findsOneWidget);
+    expect(find.text('My details'), findsOneWidget);
   });
 
   testWidgets('saved tab stays stable on a narrow phone width', (tester) async {
@@ -140,6 +140,8 @@ void main() {
     }
 
     expect(find.text('Saved jobs'), findsOneWidget);
+    await tester.tap(find.text('Search & filter'));
+    await tester.pumpAndSettle();
     expect(find.text('Batch actions'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

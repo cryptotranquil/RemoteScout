@@ -130,6 +130,7 @@ void showFeedRefreshFeedback(
   required List<String> errors,
 }) {
   final messenger = ScaffoldMessenger.of(context);
+  final hasDetails = errors.isNotEmpty || storedJobs > visibleJobs;
   final message = !isLive
       ? 'Job sources were not contacted.'
       : storedJobs > visibleJobs
@@ -147,48 +148,112 @@ void showFeedRefreshFeedback(
   messenger.showSnackBar(
     SnackBar(
       content: Text(message),
-      action: errors.isEmpty
+      action: !hasDetails
           ? null
           : SnackBarAction(
               label: 'Details',
-              onPressed: () {
-                showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Refresh details'),
-                    content: SizedBox(
-                      width: double.maxFinite,
-                      child: ListView(
-                        shrinkWrap: true,
-                        children: [
-                          if (isLive)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Text(
-                                'Fetched $fetched; inserted $inserted; '
-                                'discarded as duplicates $duplicatesDiscarded; '
-                                'stored in Supabase $storedJobs; '
-                                'visible to app $visibleJobs.',
-                              ),
-                            ),
-                          for (final error in errors)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Text(error),
-                            ),
-                        ],
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Close'),
-                      ),
-                    ],
-                  ),
-                );
-              },
+              onPressed: () => showFeedRefreshDetails(
+                context,
+                isLive: isLive,
+                fetched: fetched,
+                inserted: inserted,
+                duplicatesDiscarded: duplicatesDiscarded,
+                storedJobs: storedJobs,
+                visibleJobs: visibleJobs,
+                errors: errors,
+              ),
             ),
+    ),
+  );
+}
+
+void showFeedRefreshDetails(
+  BuildContext context, {
+  required bool isLive,
+  required int fetched,
+  required int inserted,
+  required int duplicatesDiscarded,
+  required int storedJobs,
+  required int visibleJobs,
+  required List<String> errors,
+}) {
+  showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Refresh details'),
+      content: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.55,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isLive)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'Found $fetched eligible jobs and added $inserted new '
+                    'ones. $duplicatesDiscarded were already in your feed.',
+                  ),
+                ),
+              if (storedJobs > visibleJobs)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    '$storedJobs jobs are stored, but only $visibleJobs are '
+                    'available in the app. Check your connection or sign-in.',
+                  ),
+                ),
+              if (errors.isNotEmpty) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: ScoutColors.of(context).surfaceLow,
+                    borderRadius: BorderRadius.circular(ScoutRadius.md),
+                  ),
+                  child: Text(
+                    '${errors.length} job '
+                    '${errors.length == 1 ? 'source' : 'sources'} '
+                    'could not be refreshed. Your existing jobs '
+                    'are still available.',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: const Text('Technical details'),
+                  children: [
+                    for (final error in errors)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: 8,
+                          left: 8,
+                          right: 8,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            error,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+      ],
     ),
   );
 }
@@ -311,9 +376,7 @@ class ScoutCard extends StatelessWidget {
     final colors = ScoutColors.of(context);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: border
-          ? BorderSide(color: colors.outlineVariant)
-          : BorderSide.none,
+      side: border ? BorderSide(color: colors.outlineVariant) : BorderSide.none,
     );
     return Container(
       margin: margin,

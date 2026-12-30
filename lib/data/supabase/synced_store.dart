@@ -28,6 +28,13 @@ class SyncedStore implements AppStore {
     developer.log('SyncedStore.$op failed: $e', name: 'remotescout.sync');
   }
 
+  List<String> _readStringList(dynamic data, String key) {
+    if (data is Map && data[key] is List) {
+      return (data[key] as List).whereType<String>().toList();
+    }
+    return const [];
+  }
+
   // ------------------------------------------------------------------ sync
 
   /// Pulls the user's rows into the local cache (idempotent).
@@ -84,9 +91,12 @@ class SyncedStore implements AppStore {
   }
 
   /// Invokes a backend worker and preserves its response for refresh reports.
-  Future<_WorkerResult> _invokeWorker(String name) async {
+  Future<_WorkerResult> _invokeWorker(
+    String name, {
+    Object? body,
+  }) async {
     try {
-      final response = await _client.functions.invoke(name);
+      final response = await _client.functions.invoke(name, body: body);
       final data = response.data;
       final errors = data is Map && data['errors'] is List
           ? (data['errors'] as List).whereType<String>().toList()
@@ -175,7 +185,10 @@ class SyncedStore implements AppStore {
     try {
       await _client.from('profiles').upsert(profileToRow(toStore, local.prefs));
       // Server-side re-score against the new profile (fire and forget).
-      unawaited(_invokeWorker('score-jobs').then<void>((_) {}));
+      unawaited(
+        _invokeWorker('score-jobs', body: {'full_rescore': true})
+            .then<void>((_) {}),
+      );
       unawaited(_pullQuietly());
     } catch (e) {
       _logError('saveProfile', e);
@@ -254,8 +267,19 @@ class SyncedStore implements AppStore {
     }
 
     final fetched = await _invokeWorker('fetch-jobs');
-    final scored = await _invokeWorker('score-jobs');
-    final errors = [...fetched.errors, ...scored.errors];
+    final newJobIds = _readStringList(fetched.data, 'newJobIds');
+    _WorkerResult? scored;
+    if (newJobIds.isNotEmpty) {
+      scored = await _invokeWorker(
+        'score-jobs',
+        body: {'job_ids': newJobIds},
+      );
+    } else if (_readCount(fetched.data, 'inserted') > 0) {
+      // Older deployed fetch workers do not return newJobIds.
+      scored = await _invokeWorker('score-jobs');
+    }
+    final errors = [...fetched.errors];
+    if (scored != null) errors.addAll(scored.errors);
     errors.addAll(await _pullForRefresh());
     await local.rescore();
     return FeedRefreshResult(

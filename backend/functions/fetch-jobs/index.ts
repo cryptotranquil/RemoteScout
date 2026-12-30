@@ -19,7 +19,6 @@ import {
   isWorldwideLocation,
   isWorldwideRemoteOkJob,
   isWorldwideRemotiveJob,
-  isWorldwideTheMuseJob,
   normalizeAdzuna,
   normalizeArbeitnow,
   type NormalizedJob,
@@ -32,7 +31,6 @@ import {
   normalizeAshbyAtsJob,
   normalizeRemoteOk,
   normalizeRemotive,
-  normalizeTheMuse,
   normalizeWeWorkRemotely,
 } from "../_shared/normalizers.ts";
 import { handlePostRequest, jsonResponse } from "../_shared/http.ts";
@@ -49,8 +47,6 @@ const JOBICY_MAX_PAGES = 5;
 const ARBEITNOW_URL = "https://www.arbeitnow.com/api/job-board-api";
 const ARBEITNOW_MAX_PAGES = 5;
 const ADZUNA_COUNTRIES = ["gb", "us", "ca", "au", "de"];
-const THEMUSE_URL = "https://www.themuse.com/api/public/jobs";
-const THEMUSE_MAX_PAGES = 3;
 const FINDWORK_URL = "https://findwork.dev/api/jobs/";
 const JOOBLE_URL = "https://jooble.org/api";
 const WEWORKREMOTELY_RSS_URL = "https://weworkremotely.com/remote-jobs.rss";
@@ -228,38 +224,6 @@ async function fetchJooble(
       continue;
     }
     candidates.push(normalizeJooble(raw, collectedAt));
-  }
-  return skipped;
-}
-
-async function fetchTheMuse(
-  collectedAt: Date,
-  candidates: NormalizedJob[],
-): Promise<number> {
-  let skipped = 0;
-  for (let page = 0; page < THEMUSE_MAX_PAGES; page++) {
-    const url = new URL(THEMUSE_URL);
-    url.searchParams.set("page", String(page));
-    url.searchParams.set("location", "Worldwide Remote");
-    const res = await fetch(url, {
-      headers: { "User-Agent": WEWORKREMOTELY_USER_AGENT },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-    const payload: unknown = await res.json();
-    if (
-      typeof payload !== "object" || payload === null ||
-      !("results" in payload) || !Array.isArray(payload.results)
-    ) {
-      throw new Error("Invalid response: expected a results array");
-    }
-    if (payload.results.length === 0) break;
-    for (const raw of payload.results) {
-      if (!isWorldwideTheMuseJob(raw)) {
-        skipped++;
-        continue;
-      }
-      candidates.push(normalizeTheMuse(raw, collectedAt));
-    }
   }
   return skipped;
 }
@@ -510,7 +474,9 @@ Deno.serve(async (req) => {
     await runSource("arbeitnow", () => fetchArbeitnow(collectedAt, candidates));
     await runSource("adzuna", () => fetchAdzuna(collectedAt, candidates));
     await runSource("jooble", () => fetchJooble(collectedAt, candidates));
-    await runSource("themuse", () => fetchTheMuse(collectedAt, candidates));
+    errors.push(
+      "themuse: disabled; its public jobs endpoint currently returns HTTP 404",
+    );
     await runSource("findwork", () => fetchFindwork(collectedAt, candidates));
     await runSource(
       "weworkremotely",
@@ -548,6 +514,7 @@ Deno.serve(async (req) => {
     }
 
     let inserted = 0;
+    let newJobIds: string[] = [];
     if (fresh.length > 0) {
       const { data: upserted, error: upsertError } = await supabase
         .from("jobs")
@@ -574,12 +541,14 @@ Deno.serve(async (req) => {
         )
         .select("id");
       if (upsertError) throw upsertError;
-      inserted = upserted?.length ?? 0;
+      newJobIds = (upserted ?? []).map((job: { id: string }) => job.id);
+      inserted = newJobIds.length;
     }
 
     return jsonResponse({
       fetched: candidates.length,
       inserted,
+      newJobIds,
       duplicatesDiscarded: candidates.length - fresh.length,
       storedJobs: existing?.length ?? 0,
       errors,
